@@ -1,0 +1,38 @@
+# PROPOSED TEMPLATE ONLY — not the deployed Compose file and not independently tested.
+# Supply exact existing image references, ports, volume names/paths, and network name.
+# Do not add API tokens or other credentials to this file.
+services:
+  ollama:
+    image: ${OLLAMA_IMAGE_REF:?Set the approved existing Ollama image reference}
+    ports:
+      - "127.0.0.1:${OLLAMA_HOST_PORT:?Set the existing host port}:${OLLAMA_CONTAINER_PORT:?Set the container listen port}"
+    volumes:
+      - ollama_data:${OLLAMA_DATA_PATH:?Set the existing Ollama data path}
+    networks:
+      inference:
+        aliases:
+          - ollama
+
+  open-webui:
+    image: ${OPEN_WEBUI_IMAGE_REF:?Set the approved existing Open WebUI image reference}
+    ports:
+      - "127.0.0.1:${OPEN_WEBUI_HOST_PORT:?Set the existing host port}:${OPEN_WEBUI_CONTAINER_PORT:?Set the container listen port}"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Set the Ollama URL reachable on the shared Docker network}
+    volumes:
+      - open_webui_data:${OPEN_WEBUI_DATA_PATH:?Set the existing Open WebUI data path}
+    networks:
+      - inference
+
+networks:
+  inference:
+    external: true
+    name: ${DOCKER_NETWORK_NAME:?Set the existing shared Docker network name}
+
+volumes:
+  ollama_data:
+    external: true
+    name: ${OLLAMA_VOLUME_NAME:?Set the existing Ollama volume name}
+  open_webui_data:
+    external: true
+    name: ${OPEN_WEBUI_VOLUME_NAME:?Set the existing Open WebUI volume name}
